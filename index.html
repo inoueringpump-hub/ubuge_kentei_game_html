@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>うぶ毛か、否か。｜人体表面繊維鑑定士試験</title>
+  <style>
+    :root{
+      --bg:#090b10;
+      --panel:#121722;
+      --panel2:#182033;
+      --line:#2d3a55;
+      --text:#edf3ff;
+      --muted:#aebbd1;
+      --accent:#9be7ff;
+      --accent2:#f8d66d;
+      --bad:#ff6f91;
+      --good:#72f1b8;
+      --warn:#ffc857;
+      --shadow:0 18px 45px rgba(0,0,0,.35);
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color:var(--text);
+      background:
+        radial-gradient(circle at 20% 10%, rgba(155,231,255,.12), transparent 28%),
+        radial-gradient(circle at 80% 30%, rgba(248,214,109,.09), transparent 28%),
+        linear-gradient(135deg, #07080d 0%, #0d1320 45%, #05060a 100%);
+      min-height:100vh;
+      overflow-x:hidden;
+    }
+    .wrap{max-width:1120px;margin:0 auto;padding:24px}
+    header{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:16px;
+      margin-bottom:18px;
+    }
+    .titlebox h1{
+      margin:0;
+      font-size:clamp(28px,5vw,56px);
+      letter-spacing:.04em;
+      line-height:1.05;
+      text-shadow:0 0 18px rgba(155,231,255,.15);
+    }
+    .titlebox p{margin:8px 0 0;color:var(--muted);font-weight:600}
+    .badge{
+      border:1px solid rgba(155,231,255,.3);
+      color:var(--accent);
+      background:rgba(155,231,255,.08);
+      padding:10px 14px;
+      border-radius:999px;
+      font-weight:800;
+      white-space:nowrap;
+      box-shadow:0 0 24px rgba(155,231,255,.08) inset;
+    }
+    .card{
+      background:linear-gradient(180deg, rgba(24,32,51,.96), rgba(13,18,30,.96));
+      border:1px solid rgba(255,255,255,.09);
+      border-radius:26px;
+      box-shadow:var(--shadow);
+      padding:22px;
+    }
+    .hero{
+      display:grid;
+      grid-template-columns:1.05fr .95fr;
+      gap:22px;
+      align-items:stretch;
+    }
+    .micro-skin{
+      min-height:360px;
+      border-radius:24px;
+      background:
+        radial-gradient(circle at 35% 35%, rgba(255,214,180,.25), transparent 18%),
+        radial-gradient(circle at 72% 65%, rgba(255,214,180,.18), transparent 16%),
+        linear-gradient(135deg, #251a20, #41303d 48%, #171923);
+      border:1px solid rgba(255,255,255,.12);
+      position:relative;
+      overflow:hidden;
+    }
+    .micro-skin:before{
+      content:"";
+      position:absolute;inset:0;
+      background-image:
+        linear-gradient(36deg, transparent 0 48%, rgba(255,255,255,.04) 49%, transparent 51% 100%),
+        linear-gradient(110deg, transparent 0 48%, rgba(0,0,0,.16) 49%, transparent 51% 100%);
+      background-size:34px 34px, 48px 48px;
+      opacity:.55;
+    }
+    .hair{position:absolute;width:2px;height:72px;background:rgba(238,246,255,.62);border-radius:999px;transform-origin:bottom;filter:drop-shadow(0 0 5px rgba(155,231,255,.35))}
+    .h1{left:18%;top:18%;transform:rotate(-24deg);height:94px;opacity:.75}
+    .h2{left:34%;top:48%;transform:rotate(18deg);height:62px;opacity:.52}
+    .h3{left:58%;top:23%;transform:rotate(38deg);height:118px;opacity:.68}
+    .h4{left:76%;top:55%;transform:rotate(-12deg);height:84px;opacity:.45}
+    .h5{left:50%;top:66%;transform:rotate(74deg);height:54px;opacity:.35}
+    .lens{
+      position:absolute;right:26px;top:26px;width:128px;height:128px;border-radius:50%;
+      border:3px solid rgba(155,231,255,.6);
+      background:rgba(155,231,255,.07);
+      box-shadow:0 0 0 12px rgba(155,231,255,.04), 0 0 50px rgba(155,231,255,.16) inset;
+    }
+    .lens:after{content:"UBUGE SCOPE";position:absolute;left:-18px;bottom:-34px;color:var(--accent);font-weight:900;font-size:12px;letter-spacing:.15em}
+    .heroText h2{font-size:30px;margin:4px 0 12px}
+    .heroText p{color:var(--muted);line-height:1.8}
+    .btns{display:flex;flex-wrap:wrap;gap:12px;margin-top:18px}
+    button{
+      border:0;
+      cursor:pointer;
+      border-radius:16px;
+      padding:13px 18px;
+      font-weight:900;
+      color:#071018;
+      background:linear-gradient(135deg,var(--accent),#d7fbff);
+      box-shadow:0 10px 24px rgba(155,231,255,.18);
+      transition:.18s transform,.18s filter,.18s background;
+    }
+    button:hover{transform:translateY(-2px);filter:brightness(1.08)}
+    button.secondary{background:linear-gradient(135deg,#2a344b,#1a2132);color:var(--text);border:1px solid rgba(255,255,255,.12);box-shadow:none}
+    button.warn{background:linear-gradient(135deg,var(--accent2),#fff2b7)}
+    .hidden{display:none!important}
+    .hud{
+      display:grid;
+      grid-template-columns:repeat(4,1fr);
+      gap:12px;
+      margin-bottom:14px;
+    }
+    .stat{
+      background:rgba(255,255,255,.055);
+      border:1px solid rgba(255,255,255,.08);
+      border-radius:18px;
+      padding:12px;
+    }
+    .stat small{display:block;color:var(--muted);font-weight:700}
+    .stat b{font-size:22px}
+    .progress{
+      height:12px;
+      background:#090d15;
+      border:1px solid rgba(255,255,255,.08);
+      border-radius:999px;
+      overflow:hidden;
+      margin:12px 0 18px;
+    }
+    .bar{height:100%;width:0%;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:.25s}
+    .questionMeta{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+    .pill{border:1px solid rgba(255,255,255,.13);background:rgba(255,255,255,.06);border-radius:999px;padding:6px 10px;color:var(--muted);font-size:13px;font-weight:800}
+    .question{font-size:22px;font-weight:900;line-height:1.55;margin:0 0 16px}
+    .choices{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .choice{
+      text-align:left;
+      color:var(--text);
+      background:rgba(255,255,255,.06);
+      border:1px solid rgba(255,255,255,.1);
+      box-shadow:none;
+      min-height:68px;
+      line-height:1.45;
+    }
+    .choice:hover{background:rgba(155,231,255,.12)}
+    .choice.correct{background:rgba(114,241,184,.16);border-color:rgba(114,241,184,.65)}
+    .choice.wrong{background:rgba(255,111,145,.16);border-color:rgba(255,111,145,.65)}
+    .feedback{margin-top:16px;padding:16px;border-radius:18px;background:rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.08);line-height:1.7;color:var(--muted)}
+    .feedback b{color:var(--text)}
+    .resultTitle{font-size:36px;margin:0 0 8px}
+    .rank{
+      font-size:30px;
+      color:var(--accent2);
+      font-weight:1000;
+      margin:10px 0;
+      text-shadow:0 0 24px rgba(248,214,109,.12);
+    }
+    .log{margin-top:18px;display:grid;gap:10px;max-height:420px;overflow:auto;padding-right:6px}
+    .logItem{border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.045);border-radius:16px;padding:12px;line-height:1.6}
+    .ok{color:var(--good);font-weight:900}.ng{color:var(--bad);font-weight:900}
+    .tiny{font-size:12px;color:var(--muted)}
+    footer{color:#8390a7;text-align:center;margin-top:22px;font-size:12px;line-height:1.7}
+    @media(max-width:820px){
+      .hero{grid-template-columns:1fr}.hud{grid-template-columns:repeat(2,1fr)}.choices{grid-template-columns:1fr}header{align-items:flex-start;flex-direction:column}.badge{white-space:normal}.wrap{padding:14px}.card{padding:16px}.micro-skin{min-height:260px}
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="titlebox">
+        <h1>うぶ毛か、否か。</h1>
+        <p>人体表面繊維鑑定士試験｜超難問8択クイズ</p>
+      </div>
+      <div class="badge">UBUGE MASTER EXAM</div>
+    </header>
+
+    <section id="start" class="hero">
+      <div class="micro-skin">
+        <div class="hair h1"></div><div class="hair h2"></div><div class="hair h3"></div><div class="hair h4"></div><div class="hair h5"></div>
+        <div class="lens"></div>
+      </div>
+      <div class="card heroText">
+        <h2>毛穴未満から、毛包解析官へ。</h2>
+        <p>
+          これは単なる美容クイズではありません。軟毛・終毛・毛周期・斜光・角質片・皮脂反射・JPEGノイズまで見抜く、異常に細かい「うぶ毛鑑定」ゲームです。
+        </p>
+        <p>
+          選択肢はすべてそれっぽく作られているため、語感だけではほぼ推測不能。正解後の解説で、なぜそれが答えなのか確認できます。
+        </p>
+        <div class="btns">
+          <button onclick="startGame('normal')">通常試験を開始</button>
+          <button class="warn" onclick="startGame('hard')">地獄級で開始</button>
+          <button class="secondary" onclick="showHowto()">ルールを見る</button>
+        </div>
+        <div id="howto" class="feedback hidden">
+          <b>ルール：</b>全20問。各問8択。正解で100点、地獄級では連続正解ボーナスあり。不正解でも解説が出ます。最後に称号が出ます。<br>
+          <b>推測防止：</b>選択肢の長さ・語感・専門性を揃え、冗談選択肢にももっともらしさを混ぜています。
+        </div>
+      </div>
+    </section>
+
+    <section id="game" class="card hidden">
+      <div class="hud">
+        <div class="stat"><small>問題</small><b id="qNo">1/20</b></div>
+        <div class="stat"><small>得点</small><b id="score">0</b></div>
+        <div class="stat"><small>連続正解</small><b id="streak">0</b></div>
+        <div class="stat"><small>難度</small><b id="mode">通常</b></div>
+      </div>
+      <div class="progress"><div id="bar" class="bar"></div></div>
+      <div class="questionMeta">
+        <span id="cat" class="pill">分類</span>
+        <span id="lv" class="pill">Lv.</span>
+        <span id="trap" class="pill">推測妨害あり</span>
+      </div>
+      <p id="question" class="question"></p>
+      <div id="choices" class="choices"></div>
+      <div id="feedback" class="feedback hidden"></div>
+      <div class="btns">
+        <button id="nextBtn" class="hidden" onclick="nextQuestion()">次の問題へ</button>
+        <button class="secondary" onclick="restart()">最初に戻る</button>
+      </div>
+    </section>
+
+    <section id="result" class="card hidden">
+      <h2 class="resultTitle">鑑定終了</h2>
+      <p id="summary"></p>
+      <div id="rank" class="rank"></div>
+      <p id="comment" class="feedback"></p>
+      <div class="btns">
+        <button onclick="startGame(lastMode)">同じ難度でもう一度</button>
+        <button class="secondary" onclick="restart()">タイトルへ戻る</button>
+      </div>
+      <h3>解答ログ</h3>
+      <div id="log" class="log"></div>
+    </section>
+
+    <footer>
+      ※医学的診断を目的としたものではなく、ネタ系・学習系クイズゲームです。肌処理や脱毛は体質や状態により異なるため、実際のケアは専門家の助言を参考にしてください。
+    </footer>
+  </div>
+
+<script>
+const allQuestions = [
+  {
+    cat:"毛の分類", lv:5,
+    q:"皮膚科学的な文脈で、一般的な『うぶ毛』にもっとも近い分類はどれか。",
+    a:1,
+    choices:["終毛：メラニン沈着と太径化が進んだ成熟毛","軟毛：短く細く、色素が少ないことが多い毛","棍毛：休止期後半に毛根部が棍棒状になった毛","毳毛：胎生期に見られる一過性の被毛を主に指す概念","皮脂フィラメント：毛包内皮脂の線状可視化現象","角質線維：剥離角質が線状に重なったもの","休止毛：毛周期上の休止期に属する全ての毛","触毛：感覚器として高度に特殊化した毛"],
+    exp:"日常語のうぶ毛は、医学的にはおおむね軟毛に近い概念です。終毛は太く長く色素が濃い毛を指すため、うぶ毛とは別方向です。"
+  },
+  {
+    cat:"光学鑑定", lv:5,
+    q:"顔のうぶ毛が写真で急に浮かび上がる条件として、もっとも支配的な組み合わせはどれか。",
+    a:4,
+    choices:["高ISO・完全暗所・広角端・強圧縮","正面フラッシュ・低解像度・美肌補正最大","順光・低シャープネス・被写界深度極浅","低照度・手ブレ・彩度過多・ピント外れ","斜光・高解像度・局所コントラスト強調・浅い入射角","逆光なし・曇天・低コントラスト・顔認識優先","長秒露光・無限遠固定・肌からの距離3m以上","うぶ毛側の自己主張・撮影者の精神的敗北"],
+    exp:"うぶ毛は細いため、斜めからの光で輪郭や影が出ると急に見えます。高解像度やシャープネス処理も微細構造を強調します。"
+  },
+  {
+    cat:"境界判定", lv:4,
+    q:"次のうち『うぶ毛ではなく、硬毛化した毛』と判断する根拠としてもっとも強いものはどれか。",
+    a:2,
+    choices:["本人が昨日から気にしている","洗顔後にも残って見える","太径化・長大化・色素増加が同時に見られる","斜光でだけ見える","肌色とのコントラストが低い","毛穴の周囲が乾燥している","写真アプリで消えにくい","家族が微妙な顔をした"],
+    exp:"硬毛化の判断では、太さ・長さ・色素量など複数要素が重要です。気になるかどうかは主観で、分類根拠としては弱いです。"
+  },
+  {
+    cat:"毛周期", lv:5,
+    q:"毛周期の説明としてもっとも正確に近いものはどれか。",
+    a:6,
+    choices:["成長期・蒸発期・再毛期からなる","休止期は毛が完全に消滅している期間である","退行期には毛包が無制限に拡大する","成長期の後は必ず硬毛化する","毛周期は全身で完全同期している","剃毛によって毛周期そのものが即座に高速化する","成長期・退行期・休止期を中心に毛包活動が変化する","うぶ毛だけは毛周期を持たない"],
+    exp:"毛周期は成長期・退行期・休止期などで説明されます。剃るだけで毛根の活動が急変するわけではありません。"
+  },
+  {
+    cat:"美容処理", lv:4,
+    q:"顔剃り後に『化粧ノリがよくなった』と感じる理由としてもっとも妥当なのはどれか。",
+    a:0,
+    choices:["微細な毛と一部角質由来の凹凸が減り、塗布面が均一に感じられる","毛穴が構造的に閉鎖される","メラニンが表皮外へ蒸散する","真皮コラーゲンが即座に再配列される","皮脂腺が一時的に停止する","ファンデーション粒子が毛根に固定される","肌の屈折率が永久的に変化する","うぶ毛が敗北を認めて整列する"],
+    exp:"顔剃りで表面の細かい毛が減ると、化粧品が均一に乗ったように感じやすくなります。ただし刺激には注意が必要です。"
+  },
+  {
+    cat:"脱毛理論", lv:5,
+    q:"光・レーザー系脱毛で、うぶ毛が相対的に反応しにくいことがある理由としてもっとも適切なのはどれか。",
+    a:3,
+    choices:["うぶ毛は光を完全反射するため","毛包が皮膚表面から独立して浮いているため","軟毛には神経が多く、機械が遠慮するため","色素量が少なく、標的となるメラニン由来の吸収が弱い場合があるため","剃毛すると全て透明化するため","毛周期が存在しないため","産毛は法律上、照射対象から除外されるため","うぶ毛側の回避アルゴリズムが高度なため"],
+    exp:"多くの光・レーザー脱毛は毛のメラニンを標的にします。色素の薄い軟毛では反応が弱くなる場合があります。"
+  },
+  {
+    cat:"画像ノイズ", lv:5,
+    q:"マクロ撮影で『うぶ毛っぽい線』が見えたが、実際にはJPEG圧縮ノイズである可能性を最も疑う条件はどれか。",
+    a:5,
+    choices:["線が毛穴から自然に伸びている","斜光方向と影の方向が一致している","RAWにも同じ位置で連続的に写る","複数角度で同じ曲率を保つ","毛先が細くフェードアウトしている","8×8ブロック境界付近に規則的な階段状パターンが出る","ピント面に沿って自然にボケる","観察者が深夜テンションである"],
+    exp:"JPEGはブロック単位の圧縮を行うため、強圧縮では規則的なブロック境界や階段状のノイズが出ることがあります。"
+  },
+  {
+    cat:"鑑別", lv:4,
+    q:"『うぶ毛』と『服の繊維くず』を見分ける観察ポイントとして最も有効なのはどれか。",
+    a:7,
+    choices:["長いほど必ずうぶ毛である","白ければ全て繊維くずである","皮膚上で十字に交差すれば毛根がある","息を吹きかけて動けば必ずうぶ毛である","肌と同じ色なら全て角質である","スマホで撮れたらうぶ毛である","光ったら皮脂である","毛穴由来の起点、方向性、皮膚への付着様式を確認する"],
+    exp:"うぶ毛は毛穴から生えているため、起点や方向性が重要です。繊維くずは表面に乗るだけで、毛穴との連続性がありません。"
+  },
+  {
+    cat:"発生・新生児", lv:5,
+    q:"胎児や新生児の細い毛に関する説明としてもっとも妥当なのはどれか。",
+    a:1,
+    choices:["胎毛は成人のヒゲが一時的に退化したものである","胎生期に見られる細い毛には毳毛という概念が関係する","新生児の毛は全て硬毛に分類される","出生直後の細毛は皮脂だけで構成される","毳毛は毛包を持たない表皮模様である","胎毛は写真に写らない性質を持つ","新生児の肩の毛は静電気の一種である","産毛は生後24時間で必ず消える"],
+    exp:"胎生期に見られる非常に細い毛は毳毛と呼ばれる文脈があります。日常語の産毛とは重なる部分がありますが、厳密には文脈に注意が必要です。"
+  },
+  {
+    cat:"錯視", lv:4,
+    q:"うぶ毛が『急に濃くなった』と感じるが、実際には見え方の変化である可能性が高い状況はどれか。",
+    a:0,
+    choices:["照明が正面光から斜光に変わり、毛の影と輪郭が強調された","一晩で毛包直径が3倍化した","皮膚表面でメラニンが結晶化した","カミソリの記憶が毛根に転写された","湿度で毛が金属化した","鏡の中だけ毛周期が進行した","毛がファンデーションを吸収して太った","肌が観察者に反抗した"],
+    exp:"照明角度だけで微細な毛の見え方は大きく変わります。特に斜光は細い線状構造を強調します。"
+  },
+  {
+    cat:"剃毛神話", lv:5,
+    q:"『剃ると毛が濃くなる』と感じる主な理由として最も妥当なのはどれか。",
+    a:4,
+    choices:["剃刀が毛根に成長命令を出す","断面からメラニンが増殖する","剃った毛だけ成長期に固定される","剃毛で毛包数が増える","先端が斜め・平坦に切られ、伸び始めが太く硬く見えることがある","表皮が黒色素を毛に輸送する","カミソリ負けの赤みが毛の濃度を増やす","鏡が演出を盛る"],
+    exp:"剃毛で毛の太さ自体が恒常的に増えるわけではなく、切断面の見え方で濃く感じることがあります。"
+  },
+  {
+    cat:"皮膚科学", lv:5,
+    q:"毛包と皮脂腺の関係として、もっとも正確に近い説明はどれか。",
+    a:6,
+    choices:["皮脂腺は毛包とは完全に無関係な汗腺である","皮脂は毛そのものを作る主材料である","うぶ毛の毛包には皮脂腺が絶対に存在しない","皮脂腺は毛先にだけ付着する外部器官である","皮脂腺は骨格筋に直接つながる","毛包は表皮とは完全に別個の浮遊構造である","毛包脂腺系として、毛包と皮脂腺は構造的・機能的に関連する","皮脂腺は写真のシャープネスを調整する"],
+    exp:"毛包と皮脂腺は毛包脂腺系として関連します。皮脂や角質、毛の存在が見た目の複雑さを作ります。"
+  },
+  {
+    cat:"カメラ", lv:4,
+    q:"うぶ毛撮影で『見えすぎる』原因として、カメラ設定・現像処理の組み合わせで最もありえるものはどれか。",
+    a:2,
+    choices:["低解像度・強ノイズ除去・低コントラスト","手ブレ・低シャープ・露出不足","高解像度・高マイクロコントラスト・強めのシャープネス","白飛び・ピンボケ・彩度ゼロ","長秒露光・NDフィルター・無限遠固定","魚眼レンズ・暗所・低ビットレート","レンズキャップ装着・ISO100・無照明","カメラマンの業が深い"],
+    exp:"高解像度、局所コントラスト、シャープネスは微細な毛や肌理を強調しやすいです。"
+  },
+  {
+    cat:"分類の罠", lv:5,
+    q:"以下の中で『うぶ毛そのもの』ではなく『うぶ毛に見えやすい別物』として最も典型的なのはどれか。",
+    a:3,
+    choices:["額の生え際の短い軟毛","頬に生える薄い細毛","背中の色素の薄い体毛","皮脂膜の線状反射と剥離角質片","耳たぶ近傍の短い軟毛","新生児肩部の細い毛","フェイスラインの細毛","鼻下の薄い軟毛"],
+    exp:"皮脂膜の反射や剥離角質は、角度によって線状に見えることがあり、うぶ毛と紛らわしい代表です。"
+  },
+  {
+    cat:"進化・感覚", lv:4,
+    q:"人間の細い体毛が完全に無意味とは言い切れない理由として、最も科学的に無難な説明はどれか。",
+    a:5,
+    choices:["宇宙線を完全遮断するため","体表でWi-Fiを受信するため","表情筋を補強するため","水中で推進力を得るため","皮膚を黒く見せるため","微細な接触や気流変化の感知に関与しうるため","気分に応じて皮膚を装飾するため","毛穴会議の議決権を維持するため"],
+    exp:"体毛は皮膚表面の感覚、微細な接触や気流変化の検知に関与する可能性があります。"
+  },
+  {
+    cat:"処理後ケア", lv:4,
+    q:"顔のうぶ毛処理直後に避けた方がよい可能性が高い行動はどれか。",
+    a:1,
+    choices:["清潔な保湿を行う","強い摩擦や刺激性の高いケアを重ねる","紫外線対策をする","肌を清潔に保つ","低刺激のスキンケアを選ぶ","剃刀を清潔に保つ","肌状態を観察する","うぶ毛に別れを告げる"],
+    exp:"処理直後は皮膚表面が刺激を受けていることがあるため、強い摩擦や刺激性の高いケアは避けた方が無難です。"
+  },
+  {
+    cat:"観察技法", lv:5,
+    q:"うぶ毛鑑定で『もっとも変態的だが理にかなっている』観察法はどれか。",
+    a:0,
+    choices:["斜め方向から低角度光を当て、毛の輪郭と影の連続性を見る","完全暗室で毛穴に祈る","スマホのインカメラだけで判定する","肌に向かって拍手し、反応を見る","ファンデーションの気持ちを聞く","毛穴の気配を読む","鏡を3枚重ねて人格を試す","観察者の根性で解像する"],
+    exp:"斜光は微細な凹凸や線状構造を強調するので、うぶ毛・角質片・繊維くずの鑑別に有効です。"
+  },
+  {
+    cat:"毛の太さ", lv:5,
+    q:"うぶ毛と終毛の違いを説明する際、最も本質に近い組み合わせはどれか。",
+    a:7,
+    choices:["本人の羞恥心・鏡との距離・朝の気分","洗顔料の価格・化粧水の粘度・湿度","毛先の向き・スマホ画質・SNS投稿頻度","家族の指摘回数・照明色・曜日","カミソリの種類・洗面台の明るさ・表情","毛穴の数だけで完全判定する","色の濃さだけで完全判定する","太さ・長さ・色素量・毛包発達の程度"],
+    exp:"軟毛と終毛の違いは、太さ、長さ、色素量、毛包の発達など複合的に判断します。"
+  },
+  {
+    cat:"部位鑑定", lv:4,
+    q:"次のうち、日常語として『うぶ毛』と呼ばれやすいが、部位と状態によっては別の評価になりやすいものはどれか。",
+    a:2,
+    choices:["頬の薄く短い細毛","額の生え際の柔らかい毛","鼻下の色素が増えた太めの短毛","背中の薄い細毛","耳付近の細い毛","新生児の肩の細毛","フェイスラインの細い毛","光に当たるとだけ見える頬の毛"],
+    exp:"鼻下の毛は、色素が増えたり太くなるとヒゲ・硬毛として扱われやすくなります。うぶ毛との境界が難しい部位です。"
+  },
+  {
+    cat:"総合鑑定", lv:5,
+    q:"『肌表面に細い白い線がある』という情報だけで、うぶ毛と断定してはいけない最大の理由はどれか。",
+    a:6,
+    choices:["白い線は全て血管だから","うぶ毛は肉眼では絶対に見えないから","毛は必ず黒色であるべきだから","肌表面に線が出る現象は法律で禁止されているから","細い線は全て汗であるから","白い線は必ず骨であるから","繊維くず・角質片・皮脂反射・画像ノイズなど鑑別対象が多いため","うぶ毛は観察者を試すために姿を変えるから"],
+    exp:"線状に見えるものは毛以外にも多数あります。毛穴からの連続性や影、角度を変えた時の挙動を見ないと断定しにくいです。"
+  },
+  {
+    cat:"地獄級", lv:5,
+    q:"次のうち、最も『答えを急ぐと引っかかる』記述はどれか。",
+    a:4,
+    choices:["うぶ毛は一般に細く色素が薄いことが多い","斜光はうぶ毛を目立たせることがある","軟毛は終毛と比べて細い傾向がある","剃毛後に断面の見え方で濃く感じることがある","うぶ毛は毛ではなく、皮脂腺から出る白い液体である","高解像度撮影では微細構造が強調されることがある","繊維くずは毛穴との連続性で鑑別しやすい","顔剃り直後は刺激に注意した方がよい"],
+    exp:"うぶ毛は毛です。皮脂腺から出る白い液体ではありません。専門語っぽい嘘に注意する問題です。"
+  },
+  {
+    cat:"地獄級", lv:5,
+    q:"『棍毛』という語が出てきた場合、最も近い説明はどれか。",
+    a:1,
+    choices:["硬毛化したうぶ毛の俗称","休止期毛で毛根部が棍棒状に見える毛","皮脂が固まって棒状になった角栓","胎児期の全身被毛の正式な総称","レーザー脱毛後に透明化した毛","マクロ撮影時の手ブレ軌跡","毛穴のない繊維状角質","毛が怒って棒立ちになった状態"],
+    exp:"棍毛は毛周期の休止期に関連する語で、毛根部の形態が棍棒状に見える毛を指します。"
+  },
+  {
+    cat:"地獄級", lv:5,
+    q:"『皮脂フィラメント』とうぶ毛を混同しやすい理由として最も妥当なのはどれか。",
+    a:5,
+    choices:["どちらも必ず黒く硬いから","どちらも毛根から独立して空中に浮くから","皮脂フィラメントは必ず数cm伸びるから","うぶ毛は皮脂そのものでできているから","皮脂フィラメントは骨格筋に接続するから","毛穴周辺で線状・点状に見え、微細構造として視認されることがあるから","皮脂フィラメントは写真に写らないから","両者とも夜になると会議を始めるから"],
+    exp:"皮脂フィラメントは毛穴周辺の皮脂・角質由来の見え方として語られ、うぶ毛と同じく微細構造として紛らわしい場合があります。"
+  },
+  {
+    cat:"地獄級", lv:5,
+    q:"うぶ毛検定における最終判断として、最も鑑定士らしい態度はどれか。",
+    a:3,
+    choices:["細ければ全部うぶ毛とする","白ければ全部ホコリとする","写真一枚だけで即断する","毛穴起点・影・角度変化・連続性・部位文脈を総合する","本人が嫌なら硬毛とする","スマホの美肌補正後だけを見る","冗談選択肢が短いものを選ぶ","うぶ毛の気持ちを尊重して棄権する"],
+    exp:"単一情報で断定せず、起点・影・角度・連続性・部位を総合するのが最も堅実です。"
+  }
+];
+
+let questions=[], current=0, score=0, streak=0, answered=false, logs=[], lastMode='normal';
+
+function showHowto(){document.getElementById('howto').classList.toggle('hidden')}
+function shuffle(arr){return arr.map(v=>[Math.random(),v]).sort((a,b)=>a[0]-b[0]).map(v=>v[1])}
+function startGame(mode){
+  lastMode=mode;
+  const pool = mode==='hard' ? allQuestions.filter(x=>x.lv>=5) : allQuestions.slice();
+  questions = shuffle(pool).slice(0,20);
+  if(questions.length<20) questions = shuffle(allQuestions).slice(0,20);
+  current=0;score=0;streak=0;answered=false;logs=[];
+  document.getElementById('start').classList.add('hidden');
+  document.getElementById('result').classList.add('hidden');
+  document.getElementById('game').classList.remove('hidden');
+  document.getElementById('mode').textContent = mode==='hard'?'地獄':'通常';
+  renderQuestion();
+}
+function renderQuestion(){
+  answered=false;
+  const item=questions[current];
+  document.getElementById('qNo').textContent = `${current+1}/${questions.length}`;
+  document.getElementById('score').textContent = score;
+  document.getElementById('streak').textContent = streak;
+  document.getElementById('bar').style.width = `${(current/questions.length)*100}%`;
+  document.getElementById('cat').textContent = item.cat;
+  document.getElementById('lv').textContent = `Lv.${item.lv}`;
+  document.getElementById('question').textContent = item.q;
+  document.getElementById('feedback').classList.add('hidden');
+  document.getElementById('nextBtn').classList.add('hidden');
+  const choicesEl=document.getElementById('choices');
+  choicesEl.innerHTML='';
+  const indexed=item.choices.map((text,i)=>({text,i}));
+  const shuffled=shuffle(indexed);
+  shuffled.forEach((c,idx)=>{
+    const btn=document.createElement('button');
+    btn.className='choice';
+    btn.innerHTML=`<span class="tiny">${idx+1}</span><br>${c.text}`;
+    btn.onclick=()=>answer(c.i,btn);
+    choicesEl.appendChild(btn);
+  });
+}
+function answer(choiceIndex,btn){
+  if(answered) return;
+  answered=true;
+  const item=questions[current];
+  const isCorrect=choiceIndex===item.a;
+  if(isCorrect){
+    streak++;
+    const bonus = lastMode==='hard' ? Math.min(streak*10,50) : 0;
+    score += 100 + bonus;
+  }else{
+    streak=0;
+  }
+  document.querySelectorAll('.choice').forEach(b=>{
+    const txt=b.textContent;
+    if(txt.includes(item.choices[item.a])) b.classList.add('correct');
+  });
+  if(!isCorrect) btn.classList.add('wrong');
+  const fb=document.getElementById('feedback');
+  fb.classList.remove('hidden');
+  fb.innerHTML = `${isCorrect?'<span class="ok">正解。</span>':'<span class="ng">不正解。</span>'} <b>正答：</b>${item.choices[item.a]}<br><br>${item.exp}`;
+  logs.push({q:item.q, correct:isCorrect, selected:item.choices[choiceIndex], answer:item.choices[item.a], exp:item.exp});
+  document.getElementById('score').textContent=score;
+  document.getElementById('streak').textContent=streak;
+  document.getElementById('nextBtn').classList.remove('hidden');
+}
+function nextQuestion(){
+  current++;
+  if(current>=questions.length){finish();return;}
+  renderQuestion();
+}
+function finish(){
+  document.getElementById('game').classList.add('hidden');
+  document.getElementById('result').classList.remove('hidden');
+  document.getElementById('bar').style.width='100%';
+  const correct=logs.filter(x=>x.correct).length;
+  const rate=Math.round(correct/questions.length*100);
+  document.getElementById('summary').innerHTML=`正解数：<b>${correct}/${questions.length}</b>　正解率：<b>${rate}%</b>　得点：<b>${score}</b>`;
+  let rank,comment;
+  if(rate===100){rank='人類表面構造完全理解者';comment='完全制覇。もはや毛穴側があなたを恐れています。うぶ毛・角質・皮脂反射・JPEGノイズの境界を支配しました。'}
+  else if(rate>=90){rank='毛包解析官';comment='異常な鑑定力です。普通の人なら見落とす微細構造を、かなり高精度で分類できています。'}
+  else if(rate>=75){rank='うぶ毛鑑定士';comment='かなり強いです。うぶ毛をただの毛として見ず、光学・皮膚・画像処理まで絡めて判断できています。'}
+  else if(rate>=60){rank='軟毛ソムリエ';comment='いい線です。専門語の罠に少し引っかかっていますが、うぶ毛界では十分に戦えます。'}
+  else if(rate>=40){rank='表皮観察員';comment='観察眼はあります。ただし皮脂反射・角質片・画像ノイズの罠に要注意です。'}
+  else if(rate>=20){rank='うぶ毛見習い';comment='まだ毛穴の入口です。斜光・毛穴起点・硬毛化の判定を押さえると急に伸びます。'}
+  else{rank='毛穴未満';comment='逆に才能があります。ここまで外すと、うぶ毛側からスカウトが来るかもしれません。'}
+  document.getElementById('rank').textContent=rank;
+  document.getElementById('comment').textContent=comment;
+  const logEl=document.getElementById('log');
+  logEl.innerHTML='';
+  logs.forEach((l,i)=>{
+    const div=document.createElement('div');
+    div.className='logItem';
+    div.innerHTML=`<b>Q${i+1}.</b> ${l.q}<br>${l.correct?'<span class="ok">正解</span>':'<span class="ng">不正解</span>'}<br><span class="tiny">あなたの選択：</span>${l.selected}<br><span class="tiny">正答：</span>${l.answer}<br><span class="tiny">解説：</span>${l.exp}`;
+    logEl.appendChild(div);
+  });
+}
+function restart(){
+  document.getElementById('game').classList.add('hidden');
+  document.getElementById('result').classList.add('hidden');
+  document.getElementById('start').classList.remove('hidden');
+}
+</script>
+</body>
+</html>
